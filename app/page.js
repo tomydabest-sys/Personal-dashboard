@@ -1,11 +1,5 @@
 'use client';
-
-import { createClient } from '@supabase/supabase-js';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-);
+export const dynamic = 'force-dynamic';
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
@@ -15,6 +9,21 @@ import {
   SkipForward, TrendingUp, Zap, Flame, AlertCircle, Download, Upload, Key, Info,
   Circle, CheckCircle2, ArrowRight, Coffee, Sparkles, Activity, ListTodo, Tag as TagIcon
 } from 'lucide-react';
+import { createClient } from '@supabase/supabase-js';
+
+// ============================================================================
+// SUPABASE — lazy singleton, never created during server-side build
+// ============================================================================
+let _supabase = null;
+function getSupabase() {
+  if (_supabase) return _supabase;
+  if (typeof window === 'undefined') return null;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  _supabase = createClient(url, key);
+  return _supabase;
+}
 
 // ============================================================================
 // FONTS — loaded once into document head. Avoids the Inter/Roboto default.
@@ -97,13 +106,9 @@ const minutesToHMS = s => {
 };
 
 // ============================================================================
-// STORAGE LAYER — wraps window.storage with graceful fallback.
-// If the artifact runtime doesn't expose window.storage, we fall back to an
-// in-memory Map so the app still runs (data won't persist, but won't crash).
+// STORAGE LAYER — routes shared keys (u:{syncKey}:{bucket}) to Supabase,
+// everything else to localStorage.
 // ============================================================================
-const memoryStore = new Map();
-// Keys shaped like 'u:{syncKey}:{bucket}' go to Supabase (shared across devices).
-// Other keys (like the device's sync key) stay in localStorage (this device only).
 const parseSharedKey = (key) => {
   const m = key.match(/^u:([^:]+):(.+)$/);
   return m ? { syncKey: m[1], bucket: m[2] } : null;
@@ -118,7 +123,9 @@ const storage = {
     }
     const parsed = parseSharedKey(key);
     if (!parsed) return null;
-    const { data, error } = await supabase
+    const sb = getSupabase();
+    if (!sb) return null;
+    const { data, error } = await sb
       .from('kv')
       .select('value')
       .eq('sync_key', parsed.syncKey)
@@ -136,7 +143,9 @@ const storage = {
     }
     const parsed = parseSharedKey(key);
     if (!parsed) return null;
-    const { error } = await supabase
+    const sb = getSupabase();
+    if (!sb) return null;
+    const { error } = await sb
       .from('kv')
       .upsert({
         sync_key: parsed.syncKey,
@@ -156,7 +165,9 @@ const storage = {
     }
     const parsed = parseSharedKey(key);
     if (!parsed) return null;
-    const { error } = await supabase
+    const sb = getSupabase();
+    if (!sb) return null;
+    const { error } = await sb
       .from('kv')
       .delete()
       .eq('sync_key', parsed.syncKey)
@@ -173,7 +184,9 @@ const storage = {
     const m = prefix.match(/^u:([^:]+):$/);
     if (!m) return { keys: [], prefix, shared: true };
     const syncKey = m[1];
-    const { data, error } = await supabase
+    const sb = getSupabase();
+    if (!sb) return { keys: [], prefix, shared: true };
+    const { data, error } = await sb
       .from('kv')
       .select('bucket')
       .eq('sync_key', syncKey);
