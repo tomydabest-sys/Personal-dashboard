@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Atelier: a personal daily dashboard
 
-## Getting Started
+**One screen for the day: calendar, tasks, notes, habits and a focus timer,
+with a summary of how the week is going. It works on a phone as an installable
+app.**
 
-First, run the development server:
+## In plain terms
+
+Most people keep these things in five different apps. Atelier puts them in one
+place and adds an overview that pulls from all of them.
+
+| Section | What it does |
+|---|---|
+| Overview | Today's tasks, upcoming events, habit streaks and focus time at a glance |
+| Calendar | Events by month, added and edited in place |
+| Tasks | A to-do list with due dates and overdue highlighting |
+| Notes | Free-form notes |
+| Habits | Daily habits with streak tracking |
+| Focus | A work timer that logs each session, optionally against a task |
+| Insights | Charts of tasks completed, habits kept and focus time |
+| Settings | Light and dark theme, timer lengths, and data sync |
+
+## How it stores data
+
+- Everything is saved in the browser by default, so it works with no account.
+- Entering a sync key turns on syncing between devices through Supabase. The
+  key is the only identity: there is no sign-up and no email.
+
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000. Syncing needs two environment variables,
+`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Without them
+the app runs with browser storage only.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Built with
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js, React, Tailwind CSS and Supabase, with Claude Code as the coding
+assistant. The whole interface lives in `app/page.js`.
